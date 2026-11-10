@@ -1,0 +1,119 @@
+=== Eatzino Online Ordering ===
+Contributors: aximatix
+Tags: restaurant, online ordering, food ordering, restaurant menu, table reservation
+Requires at least: 5.8
+Tested up to: 7.1
+Requires PHP: 7.2
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Commission-free online ordering for your restaurant website: order button, menu, opening hours and Google data, all from your Eatzino account.
+
+== Description ==
+
+Eatzino Online Ordering connects your WordPress website to your restaurant on [Eatzino](https://eatzino.com). You keep your menu, prices and opening hours in Eatzino, and your website shows them. You never have to update anything twice.
+
+* **Floating "Order online" button** on every page (optional, left or right). It shows how many items are in the cart.
+* **Order button** you can place anywhere, filled or outline.
+* **Ordering menu** inside a page. Guests choose dishes without leaving your site.
+* **Menu as text on your page**, with photos, prices and categories. Search engines can read it, and the "+" on a dish opens the order window at that dish.
+* **Opening hours** with a live "Open now · until 22:00" line. The hours follow the restaurant's own time zone.
+* **Google data** (schema.org Restaurant: address, phone, opening hours, menu link), added automatically.
+* **Own "Eatzino" menu in WordPress** with an overview: your restaurant, a to-do list that ticks itself off, and a button to your Eatzino dashboard.
+* **Elementor widgets** in the group "Eatzino – Restaurant": Ordering, Food Menu, Ordering Widget, Opening Hours.
+* Four blocks for the block editor, and shortcodes for every other editor (Divi, classic editor …).
+* Your theme's own buttons can open ordering: link them to `#eatzino-order`.
+* The floating button cannot be broken by theme styles, moves up when a chat or "back to top" button is in the same corner, and steps aside while a cookie banner is open.
+* Saving the settings empties the page cache (LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache …).
+* English and German. The widget follows your website's language, or you can choose one.
+* Orders arrive in your Eatzino partner dashboard and app.
+
+Guests order completely on your website: they choose their dishes, confirm their e-mail address with a 6-digit code (or sign in with Google) and place the order in the ordering window. Payment is in cash on delivery or pickup.
+
+= What you need =
+
+This plugin connects your website to the Eatzino service. You need an Eatzino restaurant account, which is a paid monthly package with no commission on orders: https://eatzino.com/business. Without an account the plugin does nothing on your website.
+
+= Shortcodes =
+
+* `[eatzino_order_button]` – button that opens the order window. Options: `label="Jetzt bestellen"`, `color="#006FDE"`, `style="outline"`, `lang="de"`, `shop="12"`.
+* `[eatzino_order_link]` – plain link to your restaurant page on eatzino.com.
+* `[eatzino_menu height="800"]` – the full ordering menu inside the page.
+* `[eatzino_menu_list]` – the menu as text on your page. Options: `photos="no"`, `category="Pizza"`, `categories="no"`.
+* `[eatzino_hours]` – the opening hours. Option: `status="no"` hides the "Open now" line.
+* `[eatzino_reservation]` – table booking form inside the page (guests choose party size, day and time; no account needed).
+* `[eatzino_reservation_button]` – button that opens table booking. Options: `label`, `color`, `style="outline"`, `lang`, `shop`.
+
+Every shortcode accepts `shop="…"` (number or link) to show another restaurant, for example a second location.
+
+= For developers =
+
+The button works on any element: `<a href="#eatzino-order">Order</a>`, `class="eatzino-order"` or `data-eatzino-order`, or `data-eatzino-product="<dish uuid>"` to open a dish. From JavaScript use `window.EatzinoWidget.open()`. The page receives the events `eatzino:ready`, `eatzino:open`, `eatzino:close`, `eatzino:cart`, `eatzino:checkout`, `eatzino:order` and `eatzino:reservation` on `document`.
+
+== External services ==
+
+This plugin is the WordPress connector for Eatzino, an online ordering service for restaurants provided by Aximatix. It does not work without that service. It connects to the following:
+
+**1. Eatzino ordering widget (in your visitors' browsers)**
+
+* What: on the front end of your website the plugin loads the script `https://eatzino.com/embed.js`. When a visitor opens ordering, the menu, a dish, table booking or the inline menu, the script shows pages from `https://eatzino.com/embed/…` in a window on your site, and those pages talk to `https://api.eatzino.com`.
+* When: the script is loaded on every front-end page as soon as a restaurant is connected in the settings. Nothing is loaded while no restaurant is connected.
+* Data: the visitor's browser sends the usual request data (IP address, browser, the address of your website so the restaurant can see which website an order came from). Anonymous, cookieless counts of widget use (opened, dish added, checkout started) are stored per day for the restaurant's statistics – without a visitor ID. When a guest orders or books a table, the guest's e-mail address, name, phone number, delivery address, order and notes are sent to Eatzino and the restaurant to process the order. The widget sets no cookies on your domain; the guest's sign-in is kept in the browser storage of eatzino.com.
+* Terms of use: https://eatzino.com/terms
+* Privacy policy: https://eatzino.com/privacy
+
+**2. Eatzino API (from your WordPress server)**
+
+* What: the server reads the connected restaurant's public data – name, address, logo, opening hours and menu – from `https://api.eatzino.com/api/v1/rest/…` for the menu list, the opening hours, the settings card and the restaurant data for search engines. When you paste a restaurant link in the settings, the server asks the API which restaurant number belongs to it.
+* When: when a page with the menu list, the opening hours or one of the Eatzino widgets is shown and the cached answer is older than 10 minutes, and when you open the plugin's admin pages or save the settings.
+* Data: only the restaurant number (or the pasted restaurant link) and the language. No data about your visitors or your WordPress users is sent.
+* Terms of use: https://eatzino.com/terms
+* Privacy policy: https://eatzino.com/privacy
+
+**3. Google sign-in (optional, inside the ordering window)**
+
+* What: guests can choose "Continue with Google" instead of an e-mail code. Only then does the ordering window load Google's sign-in script (`https://accounts.google.com/gsi/client`) and open Google's sign-in pop-up.
+* Data: Google receives what is needed for the sign-in; Eatzino receives the guest's name and verified e-mail address.
+* Google terms: https://policies.google.com/terms – Google privacy policy: https://policies.google.com/privacy
+
+The links to the Eatzino partner dashboard (`https://partner.eatzino.com`) in the WordPress admin are plain links; nothing is sent until you click them.
+
+== Installation ==
+
+1. Upload the plugin (Plugins → Add New → Upload Plugin) and activate it.
+2. Go to Eatzino → Settings (own menu item in the WordPress sidebar).
+3. Paste the link of your restaurant page on eatzino.com (for example `https://eatzino.com/de/berlin/restaurant/your-restaurant`), or enter your restaurant number.
+4. Save. The card at the top shows your restaurant, and the order button now appears on your website.
+5. Eatzino → Overview shows what is still to do. Optional: add the Elementor widgets from "Eatzino – Restaurant" or the blocks "Eatzino Menu (page content)" and "Eatzino Opening Hours" to a page.
+
+== Frequently Asked Questions ==
+
+= Where do I find my restaurant link? =
+
+In your partner dashboard (partner.eatzino.com) under "Website ordering", or by opening your restaurant on eatzino.com and copying the address.
+
+= I changed my menu. Why does my website still show the old one? =
+
+The plugin keeps the menu for 10 minutes. Click "Reload menu now" in Eatzino → Overview or Settings to show the change at once.
+
+= Can I hide the floating button? =
+
+Yes. Switch it off in the settings and place the button or menu yourself with the blocks or shortcodes.
+
+= Does Eatzino take a commission? =
+
+No. Eatzino charges a fixed monthly fee, with no commission on your orders.
+
+== Screenshots ==
+
+1. Guests order in a window on your own website – your menu, photos and prices come straight from Eatzino.
+2. A dish with its price, diet tags and allergens; guests add it to the order in one tap.
+3. The menu as text on your page, with the floating "Order online" button in the corner.
+4. Eatzino → Overview: your restaurant, a to-do list that ticks itself off, and a link to your Eatzino dashboard.
+5. Eatzino → Settings: connect your restaurant with its link and choose button, colour and language.
+
+== Changelog ==
+
+= 1.0.0 =
+* First release on WordPress.org: floating order button, order button and link, ordering menu in the page, menu as page content, opening hours, table booking, Google restaurant data, Overview page with to-do list, blocks, Elementor widgets, English and German.

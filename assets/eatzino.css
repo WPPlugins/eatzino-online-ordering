@@ -1,0 +1,383 @@
+/* Eatzino Online Ordering – menu list, opening hours, settings card.
+ * Inherits the theme's fonts and text colour; --ez-color = the button colour
+ * from the plugin settings. Loaded only on pages that use these parts. */
+
+/* ---------------------------------------------------------------- menu */
+.eatzino-ml {
+	--ez-color: #006fde;
+	--ez-line: rgba(127, 127, 127, 0.22);
+	--ez-soft: rgba(127, 127, 127, 0.08);
+	margin: 1.5em 0;
+}
+.eatzino-ml-cats {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	padding: 10px 0;
+	margin-bottom: 8px;
+	background: inherit;
+	scrollbar-width: none;
+}
+.eatzino-ml-cats a {
+	flex-shrink: 0;
+	padding: 7px 14px;
+	border: 1px solid var(--ez-line);
+	border-radius: 999px;
+	color: inherit;
+	font-size: 0.9em;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.eatzino-ml-cats a:hover,
+.eatzino-ml-cats a:focus-visible {
+	border-color: var(--ez-color);
+	color: var(--ez-color);
+}
+.eatzino-ml-cat {
+	scroll-margin-top: 64px;
+	margin-top: 1.4em;
+}
+.eatzino-ml-cat-title {
+	margin: 0 0 0.4em;
+}
+.eatzino-ml-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.eatzino-ml-dish {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	position: relative;
+	padding: 14px 0;
+	border-top: 1px solid var(--ez-line);
+	margin: 0;
+}
+.eatzino-ml-dish:first-child {
+	border-top: 0;
+}
+.eatzino-ml-text {
+	flex: 1;
+	min-width: 0;
+}
+.eatzino-ml-text h4 {
+	margin: 0 0 0.2em;
+	font-size: 1.02em;
+}
+.eatzino-ml-text p {
+	margin: 0 0 0.35em;
+	font-size: 0.9em;
+	opacity: 0.75;
+	line-height: 1.45;
+}
+.eatzino-ml-price {
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.eatzino-ml-photo {
+	width: 96px;
+	height: 96px;
+	flex-shrink: 0;
+	object-fit: cover;
+	border-radius: 12px;
+	margin: 0;
+}
+.eatzino-ml-add {
+	position: absolute;
+	right: 6px;
+	bottom: 20px;
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: var(--ez-color);
+	color: #fff !important;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none !important;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.eatzino-ml-dish:not(:has(.eatzino-ml-photo)) .eatzino-ml-add {
+	position: static;
+	align-self: center;
+	flex-shrink: 0;
+}
+.eatzino-ml-add:hover,
+.eatzino-ml-add:focus-visible {
+	filter: brightness(0.92);
+}
+.eatzino-ml-foot {
+	margin-top: 1.4em;
+	text-align: center;
+}
+
+/* --------------------------------------------------------------- hours */
+.eatzino-hours {
+	margin: 1em 0;
+	max-width: 420px;
+}
+.eatzino-hours-status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 0.6em;
+	font-weight: 700;
+}
+.eatzino-hours-status span {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: #b4410f;
+}
+.eatzino-hours-status.is-open span {
+	background: #12a150;
+}
+.eatzino-hours-status.is-opens_later span {
+	background: #e08a1e;
+}
+.eatzino-hours table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 0;
+}
+.eatzino-hours th,
+.eatzino-hours td {
+	padding: 6px 8px;
+	border: 0;
+	border-bottom: 1px solid rgba(127, 127, 127, 0.18);
+	text-align: left;
+	font-weight: 400;
+}
+.eatzino-hours td {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.eatzino-hours tr.is-today th,
+.eatzino-hours tr.is-today td {
+	font-weight: 700;
+}
+
+/* --------------------------------------------------- settings page card */
+.eatzino-admin-lead {
+	max-width: 760px;
+	font-size: 14px;
+}
+.eatzino-admin-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+	max-width: 900px;
+	margin: 16px 0 8px;
+	padding: 16px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+}
+.eatzino-admin-card img {
+	width: 56px;
+	height: 56px;
+	object-fit: contain;
+	border-radius: 10px;
+	border: 1px solid #f0f0f1;
+}
+.eatzino-admin-card > div:not(.eatzino-admin-card-actions) {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: 1;
+	min-width: 220px;
+}
+.eatzino-admin-card strong {
+	font-size: 15px;
+}
+.eatzino-admin-meta {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: #50575e;
+}
+.eatzino-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #b32d2e;
+}
+.eatzino-dot.is-open {
+	background: #00a32a;
+}
+.eatzino-dot.is-opens_later {
+	background: #dba617;
+}
+.eatzino-admin-card-actions {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+.eatzino-admin-codes {
+	max-width: 900px;
+}
+.eatzino-admin-codes td:first-child {
+	width: 330px;
+}
+
+/* ---- Admin: Eatzino → Overview ---------------------------------------- */
+.eatzino-overview {
+	max-width: 880px;
+}
+.eatzino-ov-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin: 8px 0 16px;
+}
+.eatzino-ov-head h1 {
+	padding: 0;
+	font-size: 26px;
+	font-weight: 700;
+}
+.eatzino-ov-head .eatzino-admin-lead {
+	margin: 4px 0 0;
+}
+.eatzino-overview .eatzino-ov-cta.button-primary {
+	background: #006fde;
+	border-color: #006fde;
+	border-radius: 8px;
+}
+.eatzino-overview .eatzino-ov-cta.button-primary:hover,
+.eatzino-overview .eatzino-ov-cta.button-primary:focus {
+	background: #0062c4;
+	border-color: #0062c4;
+}
+.eatzino-todo,
+.eatzino-ov-help {
+	margin-top: 16px;
+	padding: 20px 24px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 12px;
+}
+.eatzino-todo-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+.eatzino-todo-head h2,
+.eatzino-ov-help h2 {
+	margin: 0;
+	font-size: 18px;
+}
+.eatzino-todo-count {
+	color: #646970;
+	font-weight: 600;
+}
+.eatzino-todo-bar {
+	height: 6px;
+	margin: 12px 0 4px;
+	border-radius: 99px;
+	background: #e5f1fe;
+	overflow: hidden;
+}
+.eatzino-todo-bar span {
+	display: block;
+	height: 100%;
+	border-radius: 99px;
+	background: #006fde;
+	transition: width 0.3s ease;
+}
+.eatzino-todo-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.eatzino-todo-list li {
+	display: grid;
+	grid-template-columns: 32px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 14px;
+	margin: 0;
+	padding: 16px 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+.eatzino-todo-list li:last-child {
+	border-bottom: 0;
+}
+.eatzino-todo-check {
+	width: 28px;
+	height: 28px;
+	border: 2px solid #c3c4c7;
+	border-radius: 50%;
+	box-sizing: border-box;
+}
+.eatzino-todo-list li.is-done .eatzino-todo-check {
+	border-color: #006fde;
+	background: #006fde url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+.eatzino-todo-body strong {
+	display: block;
+	font-size: 15px;
+	color: #1d2327;
+}
+.eatzino-todo-body span {
+	display: block;
+	margin-top: 3px;
+	color: #646970;
+	line-height: 1.45;
+}
+.eatzino-todo-list li.is-done .eatzino-todo-body strong {
+	color: #8c8f94;
+	font-weight: 500;
+}
+.eatzino-todo-actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+.eatzino-todo-time {
+	color: #8c8f94;
+	font-size: 12px;
+}
+.eatzino-todo-link {
+	font-size: 13px;
+	text-decoration: none;
+}
+.eatzino-todo-link.is-muted {
+	color: #8c8f94;
+}
+.eatzino-todo-code {
+	user-select: all;
+}
+.eatzino-todo-done {
+	margin: 12px 0 0;
+	font-weight: 600;
+	color: #00733c;
+}
+.eatzino-ov-help ul {
+	margin: 12px 0;
+	list-style: disc;
+	padding-left: 20px;
+}
+.eatzino-ov-help li {
+	margin-bottom: 6px;
+}
+@media (max-width: 782px) {
+	.eatzino-todo-list li {
+		grid-template-columns: 32px minmax(0, 1fr);
+	}
+	.eatzino-todo-actions {
+		grid-column: 2;
+		justify-content: flex-start;
+	}
+}
