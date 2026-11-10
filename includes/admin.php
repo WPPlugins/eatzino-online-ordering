@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/connect.php';
+
 /** The cat mark as a menu icon (WordPress recolours it to fit the admin colour scheme). */
 function eatzino_oo_menu_icon() {
 	$file = dirname( EATZINO_OO_FILE ) . '/assets/menu-icon.svg';
@@ -194,7 +196,29 @@ function eatzino_oo_connection_card( $settings, $back = 'settings' ) {
 	if ( ! $settings['shop_id'] ) {
 		return;
 	}
-	$shop = eatzino_oo_shop( $settings['shop_id'] );
+	$shop       = eatzino_oo_shop( $settings['shop_id'] );
+	$connection = eatzino_oo_connection();
+	if ( ! $shop && ! empty( $connection['name'] ) && (int) $connection['shop_id'] === (int) $settings['shop_id'] ) {
+		// connected with "Connect with Eatzino", but not verified (live) yet – the public API doesn't list it
+		?>
+		<div class="eatzino-admin-card">
+			<?php if ( ! empty( $connection['logo'] ) ) : ?>
+				<img src="<?php echo esc_url( $connection['logo'] ); ?>" alt="" width="56" height="56" />
+			<?php endif; ?>
+			<div>
+				<strong><?php echo esc_html( $connection['name'] ); ?></strong>
+				<span><?php echo esc_html( isset( $connection['address'] ) ? $connection['address'] : '' ); ?></span>
+				<span class="eatzino-admin-meta">
+					<span class="eatzino-dot is-opens_later"></span><?php esc_html_e( 'Connected · waiting for verification by Eatzino. The order button appears once your restaurant is live.', 'eatzino-online-ordering' ); ?>
+				</span>
+			</div>
+			<div class="eatzino-admin-card-actions">
+				<a class="button" href="<?php echo esc_url( EATZINO_OO_PARTNER_URL ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open Eatzino dashboard', 'eatzino-online-ordering' ); ?></a>
+			</div>
+		</div>
+		<?php
+		return;
+	}
 	if ( ! $shop ) {
 		echo '<div class="notice notice-error inline"><p>'
 			. esc_html__( 'Eatzino could not be reached, or this restaurant is not live yet. Restaurants appear once Eatzino has verified them.', 'eatzino-online-ordering' )
@@ -248,18 +272,15 @@ function eatzino_oo_todo_items( $settings ) {
 	$usage    = eatzino_oo_usage();
 	$manual   = (array) get_option( 'eatzino_oo_todo', array() );
 	$partner  = EATZINO_OO_PARTNER_URL;
-	$new_page = function ( $title, $block ) {
-		return admin_url( 'post-new.php?post_type=page&post_title=' . rawurlencode( $title ) . '&content=' . rawurlencode( $block ) );
-	};
 
 	$items = array(
 		array(
 			'id'     => 'connect',
 			'title'  => __( 'Connect your Eatzino restaurant', 'eatzino-online-ordering' ),
-			'text'   => __( 'Paste the link of your restaurant page on eatzino.com.', 'eatzino-online-ordering' ),
+			'text'   => __( 'Log in with your Eatzino restaurant account – one click, no links to copy.', 'eatzino-online-ordering' ),
 			'done'   => (bool) $shop_id,
 			'auto'   => true,
-			'action' => array( __( 'Connect', 'eatzino-online-ordering' ), eatzino_oo_admin_url( 'settings' ), false ),
+			'action' => array( __( 'Connect with Eatzino', 'eatzino-online-ordering' ), eatzino_oo_connect_url(), false ),
 		),
 		array(
 			'id'     => 'live',
@@ -291,7 +312,7 @@ function eatzino_oo_todo_items( $settings ) {
 			'text'   => __( 'Your dishes with photos and prices as part of the page – Google can read it. Elementor: widget “Food Menu”.', 'eatzino-online-ordering' ),
 			'done'   => (bool) $usage['menu'],
 			'auto'   => true,
-			'action' => array( __( 'Create a menu page', 'eatzino-online-ordering' ), $new_page( __( 'Menu', 'eatzino-online-ordering' ), '<!-- wp:eatzino/menu-list /-->' ), false ),
+			'action' => array( __( 'Create a menu page', 'eatzino-online-ordering' ), wp_nonce_url( admin_url( 'admin-post.php?action=eatzino_oo_setup_page' ), 'eatzino_oo_setup_page' ), false ),
 			'time'   => __( '1 min', 'eatzino-online-ordering' ),
 		),
 		array(
@@ -369,8 +390,19 @@ function eatzino_oo_overview_page() {
 		<?php if ( isset( $_GET['eatzino-refreshed'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The menu was reloaded from Eatzino.', 'eatzino-online-ordering' ); ?></p></div>
 		<?php endif; ?>
+		<?php eatzino_oo_connect_messages(); ?>
+		<?php eatzino_oo_page_created_notice(); ?>
 
 		<?php eatzino_oo_connection_card( $settings, 'overview' ); ?>
+
+		<?php
+		$steps = eatzino_oo_setup_steps( $settings );
+		if ( $steps ) {
+			eatzino_oo_setup_card( $settings, $steps );
+			echo '</div>';
+			return;
+		}
+		?>
 
 		<div class="eatzino-todo">
 			<div class="eatzino-todo-head">
@@ -457,6 +489,7 @@ function eatzino_oo_settings_page() {
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The menu was reloaded from Eatzino.', 'eatzino-online-ordering' ); ?></p></div>
 		<?php endif; ?>
 
+		<?php eatzino_oo_connect_messages(); ?>
 		<?php eatzino_oo_connection_card( $settings ); ?>
 
 		<form method="post" action="options.php">
@@ -465,13 +498,23 @@ function eatzino_oo_settings_page() {
 				<tr>
 					<th scope="row"><label for="eatzino-shop-id"><?php esc_html_e( 'Your restaurant', 'eatzino-online-ordering' ); ?></label></th>
 					<td>
-						<input type="text" class="regular-text" id="eatzino-shop-id" name="<?php echo esc_attr( $name ); ?>[shop_id]" value="<?php echo esc_attr( $settings['shop_id'] ? $settings['shop_id'] : '' ); ?>" placeholder="https://eatzino.com/de/…/restaurant/…" />
-						<p class="description">
-							<?php esc_html_e( 'Paste the link of your restaurant page on eatzino.com – or the restaurant number from your Eatzino dashboard (Restaurant → Profile & hours).', 'eatzino-online-ordering' ); ?>
-							<?php if ( ! $settings['shop_id'] ) : ?>
+						<p class="eatzino-connect-row">
+							<a class="button <?php echo $settings['shop_id'] ? '' : 'button-primary eatzino-connect-btn'; ?>" href="<?php echo esc_url( eatzino_oo_connect_url() ); ?>">
+								<?php echo $settings['shop_id'] ? esc_html__( 'Connect a different restaurant', 'eatzino-online-ordering' ) : esc_html__( 'Connect with Eatzino', 'eatzino-online-ordering' ); ?>
+							</a>
+							<?php if ( $settings['shop_id'] ) : ?>
+								<a class="eatzino-disconnect" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=eatzino_oo_disconnect' ), 'eatzino_oo_disconnect' ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Disconnect? The order button disappears from your website. Nothing is changed in Eatzino.', 'eatzino-online-ordering' ) ); ?>');"><?php esc_html_e( 'Disconnect', 'eatzino-online-ordering' ); ?></a>
+							<?php else : ?>
 								<a href="<?php echo esc_url( $base . '/business' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'No Eatzino account yet?', 'eatzino-online-ordering' ); ?></a>
 							<?php endif; ?>
 						</p>
+						<details class="eatzino-manual">
+							<summary><?php esc_html_e( 'Enter the restaurant link by hand', 'eatzino-online-ordering' ); ?></summary>
+							<input type="text" class="regular-text" id="eatzino-shop-id" name="<?php echo esc_attr( $name ); ?>[shop_id]" value="<?php echo esc_attr( $settings['shop_id'] ? $settings['shop_id'] : '' ); ?>" placeholder="https://eatzino.com/de/…/restaurant/…" />
+							<p class="description">
+								<?php esc_html_e( 'Paste the link of your restaurant page on eatzino.com – or the restaurant number from your Eatzino dashboard (Restaurant → Profile & hours).', 'eatzino-online-ordering' ); ?>
+							</p>
+						</details>
 					</td>
 				</tr>
 				<tr>
@@ -595,8 +638,8 @@ function eatzino_oo_admin_notice() {
 	}
 	echo '<div class="notice notice-warning is-dismissible"><p>'
 		. esc_html__( 'Eatzino Online Ordering is almost ready:', 'eatzino-online-ordering' )
-		. ' <a href="' . esc_url( eatzino_oo_admin_url( 'settings' ) ) . '">'
-		. esc_html__( 'connect your restaurant', 'eatzino-online-ordering' )
-		. '</a>.</p></div>';
+		. ' <a href="' . esc_url( eatzino_oo_connect_url() ) . '">'
+		. esc_html__( 'Connect with Eatzino', 'eatzino-online-ordering' )
+		. '</a> – ' . esc_html__( 'log in once and confirm, that’s all.', 'eatzino-online-ordering' ) . '</p></div>';
 }
 add_action( 'admin_notices', 'eatzino_oo_admin_notice' );

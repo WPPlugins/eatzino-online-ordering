@@ -6,6 +6,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 delete_option( 'eatzino_oo_settings' );
 delete_option( 'eatzino_oo_todo' );
+delete_option( 'eatzino_oo_connection' );
+delete_option( 'eatzino_oo_setup' );
 
 global $wpdb;
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- no API to delete transients by prefix

@@ -4,7 +4,7 @@ Tags: restaurant, online ordering, food ordering, restaurant menu, table reserva
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,8 @@ Eatzino Online Ordering connects your WordPress website to your restaurant on [E
 * **Menu as text on your page**, with photos, prices and categories. Search engines can read it, and the "+" on a dish opens the order window at that dish.
 * **Opening hours** with a live "Open now · until 22:00" line. The hours follow the restaurant's own time zone.
 * **Google data** (schema.org Restaurant: address, phone, opening hours, menu link), added automatically.
+* **One-click connect:** click "Connect with Eatzino", log in with your restaurant account and confirm – no links to copy.
+* **Guided setup** in three steps: connect, choose your order button, create a ready-made "Menu" page with one click.
 * **Own "Eatzino" menu in WordPress** with an overview: your restaurant, a to-do list that ticks itself off, and a button to your Eatzino dashboard.
 * **Elementor widgets** in the group "Eatzino – Restaurant": Ordering, Food Menu, Ordering Widget, Opening Hours.
 * Four blocks for the block editor, and shortcodes for every other editor (Divi, classic editor …).
@@ -71,7 +73,15 @@ This plugin is the WordPress connector for Eatzino, an online ordering service f
 * Terms of use: https://eatzino.com/terms
 * Privacy policy: https://eatzino.com/privacy
 
-**3. Google sign-in (optional, inside the ordering window)**
+**3. Connect with Eatzino (only when you click the button)**
+
+* What: "Connect with Eatzino" opens `https://partner.eatzino.com/connect/wordpress` in your browser. You log in there with your Eatzino restaurant account and confirm. Eatzino then sends your browser back to this website's admin area with a one-time code, and the WordPress server swaps that code at `https://api.eatzino.com/api/v1/rest/eatzino/wp-connect/exchange` for your restaurant number, name, address and logo.
+* When: only when an administrator clicks "Connect with Eatzino" or "Connect a different restaurant".
+* Data: your website address, the address of this site's admin page that Eatzino sends you back to, a random check value and the language. Your WordPress password and user data are never sent. Eatzino stores the website address with your restaurant so it can show you which website takes your orders.
+* Terms of use: https://eatzino.com/terms
+* Privacy policy: https://eatzino.com/privacy
+
+**4. Google sign-in (optional, inside the ordering window)**
 
 * What: guests can choose "Continue with Google" instead of an e-mail code. Only then does the ordering window load Google's sign-in script (`https://accounts.google.com/gsi/client`) and open Google's sign-in pop-up.
 * Data: Google receives what is needed for the sign-in; Eatzino receives the guest's name and verified e-mail address.
@@ -81,17 +91,21 @@ The links to the Eatzino partner dashboard (`https://partner.eatzino.com`) in th
 
 == Installation ==
 
-1. Upload the plugin (Plugins → Add New → Upload Plugin) and activate it.
-2. Go to Eatzino → Settings (own menu item in the WordPress sidebar).
-3. Paste the link of your restaurant page on eatzino.com (for example `https://eatzino.com/de/berlin/restaurant/your-restaurant`), or enter your restaurant number.
-4. Save. The card at the top shows your restaurant, and the order button now appears on your website.
-5. Eatzino → Overview shows what is still to do. Optional: add the Elementor widgets from "Eatzino – Restaurant" or the blocks "Eatzino Menu (page content)" and "Eatzino Opening Hours" to a page.
+1. Install the plugin (Plugins → Add New Plugin → search for "Eatzino Online Ordering") and activate it.
+2. Open Eatzino → Overview (own menu item in the WordPress sidebar) and click "Connect with Eatzino".
+3. Log in with your Eatzino restaurant account and confirm. You come back to WordPress, connected.
+4. Choose how the order button looks, and let the plugin create a "Menu" page for you – or place the blocks, Elementor widgets or shortcodes yourself.
+5. Prefer to do it by hand? Eatzino → Settings → "Enter the restaurant link by hand" and paste the link of your restaurant page on eatzino.com, or your restaurant number.
 
 == Frequently Asked Questions ==
 
-= Where do I find my restaurant link? =
+= Do I need to copy my restaurant link? =
 
-In your partner dashboard (partner.eatzino.com) under "Website ordering", or by opening your restaurant on eatzino.com and copying the address.
+No. Click "Connect with Eatzino" and log in with your restaurant account. If you prefer, you can still paste the link: it is in your partner dashboard (partner.eatzino.com) under "Website ordering".
+
+= Can I connect before Eatzino has verified my restaurant? =
+
+Yes. The plugin shows "waiting for verification", and the order button appears on your website as soon as your restaurant is live.
 
 = I changed my menu. Why does my website still show the old one? =
 
@@ -114,6 +128,13 @@ No. Eatzino charges a fixed monthly fee, with no commission on your orders.
 5. Eatzino → Settings: connect your restaurant with its link and choose button, colour and language.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: "Connect with Eatzino" – log in with your restaurant account and confirm, no link to copy.
+* New: guided setup on the Overview page (connect, order button, menu page).
+* New: "Create menu page" makes a ready "Menu" page with order button, menu and opening hours.
+* New: Disconnect and "Connect a different restaurant" in Settings.
+* Shows your restaurant as connected while Eatzino is still verifying it.
 
 = 1.0.0 =
 * First release on WordPress.org: floating order button, order button and link, ordering menu in the page, menu as page content, opening hours, table booking, Google restaurant data, Overview page with to-do list, blocks, Elementor widgets, English and German.

@@ -107,7 +107,9 @@ function eatzino_oo_site_lang() {
 	return 0 === stripos( get_locale(), 'de' ) ? 'de' : 'en';
 }
 
-define( 'EATZINO_OO_PARTNER_URL', 'https://partner.eatzino.com' );
+if ( ! defined( 'EATZINO_OO_PARTNER_URL' ) ) {
+	define( 'EATZINO_OO_PARTNER_URL', 'https://partner.eatzino.com' ); // override in wp-config.php for testing
+}
 
 /** Admin URL of one of our pages: 'overview' or 'settings'. */
 function eatzino_oo_admin_url( $page = 'settings', $args = array() ) {

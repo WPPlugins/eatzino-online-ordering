@@ -3,7 +3,7 @@
  * Plugin Name:       Eatzino Online Ordering
  * Plugin URI:        https://eatzino.com/business/website-widget
  * Description:       Online food ordering for your restaurant website: an "Order online" button, your menu as page content, opening hours and the full ordering widget. Orders arrive in your Eatzino dashboard. 0 % commission.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 5.8
  * Requires PHP:      7.2
  * Author:            Aximatix
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EATZINO_OO_VERSION', '1.0.0' );
+define( 'EATZINO_OO_VERSION', '1.1.0' );
 define( 'EATZINO_OO_OPTION', 'eatzino_oo_settings' );
 define( 'EATZINO_OO_FILE', __FILE__ );
 

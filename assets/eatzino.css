@@ -381,3 +381,153 @@
 		justify-content: flex-start;
 	}
 }
+
+/* ---- Admin: "Connect with Eatzino" + setup guide (1.1.0) -------------- */
+.eatzino-admin .button.eatzino-connect-btn,
+.eatzino-admin .button-primary.eatzino-connect-btn,
+.eatzino-setup .button-primary {
+	background: #006fde;
+	border-color: #006fde;
+	color: #fff;
+	border-radius: 8px;
+	font-weight: 600;
+}
+.eatzino-admin .button.eatzino-connect-btn:hover,
+.eatzino-admin .button.eatzino-connect-btn:focus,
+.eatzino-setup .button-primary:hover,
+.eatzino-setup .button-primary:focus {
+	background: #0062c4;
+	border-color: #0062c4;
+	color: #fff;
+}
+.eatzino-connect-row {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	flex-wrap: wrap;
+	margin: 0 0 10px;
+}
+.eatzino-disconnect {
+	color: #b32d2e;
+}
+.eatzino-manual summary {
+	cursor: pointer;
+	color: #2271b1;
+	margin-bottom: 8px;
+}
+.eatzino-setup {
+	margin-top: 16px;
+	padding: 22px 24px 8px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 12px;
+}
+.eatzino-setup-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+.eatzino-setup-head h2 {
+	margin: 0 0 2px;
+	font-size: 20px;
+}
+.eatzino-setup-head span {
+	color: #646970;
+}
+.eatzino-steps {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+.eatzino-steps li {
+	display: grid;
+	grid-template-columns: 32px minmax(0, 1fr);
+	gap: 14px;
+	margin: 0;
+	padding: 16px 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+.eatzino-steps li:last-child {
+	border-bottom: 0;
+}
+.eatzino-step-num {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	font-weight: 700;
+	box-sizing: border-box;
+	border: 2px solid #c3c4c7;
+	color: #646970;
+}
+.eatzino-steps li.is-active .eatzino-step-num {
+	border-color: #006fde;
+	background: #006fde;
+	color: #fff;
+}
+.eatzino-steps li.is-done .eatzino-step-num {
+	border-color: #006fde;
+	background: #006fde url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat;
+	color: transparent;
+}
+.eatzino-step-body > strong {
+	display: block;
+	font-size: 15px;
+	line-height: 28px;
+	color: #1d2327;
+}
+.eatzino-steps li.is-next .eatzino-step-body > strong,
+.eatzino-steps li.is-done .eatzino-step-body > strong {
+	color: #8c8f94;
+	font-weight: 500;
+}
+.eatzino-step-done {
+	display: block;
+	color: #00733c;
+	font-weight: 600;
+}
+.eatzino-step-body p {
+	max-width: 620px;
+	color: #50575e;
+	font-size: 14px;
+}
+.eatzino-step-form {
+	margin-top: 10px;
+}
+.eatzino-step-check {
+	display: block;
+	margin-bottom: 12px;
+	font-weight: 500;
+}
+.eatzino-step-fields {
+	display: flex;
+	gap: 18px;
+	flex-wrap: wrap;
+	align-items: flex-end;
+}
+.eatzino-step-fields label {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.eatzino-step-fields label span {
+	font-size: 12px;
+	font-weight: 600;
+	color: #50575e;
+}
+.eatzino-step-fields input[type="color"] {
+	width: 64px;
+	height: 32px;
+	padding: 2px;
+}
+.eatzino-step-actions {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	flex-wrap: wrap;
+}
+.eatzino-page-notice a {
+	margin-left: 4px;
+}
