@@ -117,6 +117,59 @@
 	margin-top: 1.4em;
 	text-align: center;
 }
+.eatzino-ml-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 0 0.35em;
+}
+.eatzino-ml-tag {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 0.74em;
+	font-weight: 600;
+	line-height: 1.5;
+	background: #e9f3ff;
+	color: #0a4f9e;
+}
+.eatzino-ml-tag.is-green {
+	background: #e6f6ea;
+	color: #1d6b34;
+}
+.eatzino-ml-tag.is-red {
+	background: #fdeae4;
+	color: #a3300f;
+}
+.eatzino-ml-text p.eatzino-ml-when {
+	opacity: 1;
+	font-weight: 600;
+	color: var(--ez-color);
+}
+.eatzino-ml-info {
+	margin-top: 0.4em;
+	font-size: 0.85em;
+}
+.eatzino-ml-info summary {
+	cursor: pointer;
+	opacity: 0.7;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	width: max-content;
+	max-width: 100%;
+}
+.eatzino-ml-info[open] summary {
+	margin-bottom: 0.3em;
+}
+.eatzino-ml-text .eatzino-ml-info p {
+	margin: 0 0 0.25em;
+	font-size: 1em;
+}
+.eatzino-ml-note {
+	margin: 1.2em 0 0;
+	font-size: 0.85em;
+	opacity: 0.7;
+}
 
 /* --------------------------------------------------------------- hours */
 .eatzino-hours {

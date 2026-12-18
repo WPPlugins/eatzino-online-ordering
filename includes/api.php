@@ -12,19 +12,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 const EATZINO_OO_CACHE_TTL = 10 * MINUTE_IN_SECONDS;
 
 /**
- * GET an Eatzino REST endpoint and return its "data" (or null).
+ * GET a JSON URL of the Eatzino API, with two safety nets so a page view never
+ * hangs or goes blank when Eatzino is slow or down:
+ *  - the last good answer is kept for 7 days and shown while Eatzino is unreachable;
+ *  - a failed request is remembered for a minute, so the next page views don't wait again.
  *
- * @param string $path  e.g. "shops/1".
- * @param array  $query query arguments.
- * @param int    $ttl   cache lifetime in seconds (0 = no cache).
+ * @param string   $url     full URL.
+ * @param callable $extract turns the decoded body into the value to return (null = not found).
+ * @param int      $ttl     cache lifetime in seconds (0 = no cache).
  */
-function eatzino_oo_api_get( $path, $query = array(), $ttl = EATZINO_OO_CACHE_TTL ) {
-	$url = add_query_arg( $query, untrailingslashit( EATZINO_OO_API_URL ) . '/api/v1/rest/' . ltrim( $path, '/' ) );
-	$key = 'eatzino_oo_' . md5( $url );
+function eatzino_oo_fetch( $url, $extract, $ttl = EATZINO_OO_CACHE_TTL ) {
+	$key   = 'eatzino_oo_' . md5( $url );
+	$stale = 'eatzino_oo_s_' . md5( $url );
 
 	if ( $ttl ) {
 		$cached = get_transient( $key );
 		if ( false !== $cached ) {
+			if ( 'down' === $cached ) {
+				$backup = get_transient( $stale );
+				return false === $backup ? null : $backup;
+			}
 			return 'none' === $cached ? null : $cached;
 		}
 	}
@@ -32,25 +39,98 @@ function eatzino_oo_api_get( $path, $query = array(), $ttl = EATZINO_OO_CACHE_TT
 	$response = wp_remote_get(
 		$url,
 		array(
-			'timeout' => 8,
+			'timeout' => 5,
 			'headers' => array( 'Accept' => 'application/json' ),
 		)
 	);
 
-	if ( is_wp_error( $response ) ) {
-		return null; // network trouble: don't cache, try again next time
+	$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+	if ( 0 === $code || $code >= 500 || 429 === $code ) {
+		// Eatzino unreachable: show the last good answer, try again in a minute
+		if ( $ttl ) {
+			set_transient( $key, 'down', MINUTE_IN_SECONDS );
+			$backup = get_transient( $stale );
+			return false === $backup ? null : $backup;
+		}
+		return null;
 	}
 
-	$code = wp_remote_retrieve_response_code( $response );
 	$body = json_decode( wp_remote_retrieve_body( $response ), true );
-	$data = ( 200 === $code && is_array( $body ) && isset( $body['data'] ) ) ? $body['data'] : null;
+	$data = ( 200 === $code && is_array( $body ) ) ? call_user_func( $extract, $body ) : null;
 
 	if ( $ttl ) {
 		// "not found" is cached briefly too, so a wrong ID can't hammer the API
 		set_transient( $key, null === $data ? 'none' : $data, null === $data ? MINUTE_IN_SECONDS : $ttl );
+		if ( null !== $data ) {
+			set_transient( $stale, $data, 7 * DAY_IN_SECONDS );
+		}
 	}
 
 	return $data;
+}
+
+/**
+ * GET an Eatzino REST endpoint and return its "data" (or null).
+ *
+ * @param string $path  e.g. "shops/1".
+ * @param array  $query query arguments.
+ * @param int    $ttl   cache lifetime in seconds (0 = no cache).
+ */
+function eatzino_oo_api_get( $path, $query = array(), $ttl = EATZINO_OO_CACHE_TTL ) {
+	return eatzino_oo_fetch(
+		add_query_arg( $query, untrailingslashit( EATZINO_OO_API_URL ) . '/api/v1/rest/' . ltrim( $path, '/' ) ),
+		function ( $body ) {
+			return isset( $body['data'] ) ? $body['data'] : null;
+		},
+		$ttl
+	);
+}
+
+/**
+ * Extra facts per dish from the public menu (approved restaurants only):
+ * the price range across sizes/choices and the days/times a dish is offered.
+ *
+ * @return array uuid => array{min:float,max:float,schedule:?array}
+ */
+function eatzino_oo_dish_facts( $shop_id ) {
+	$shop_id = absint( $shop_id );
+	if ( ! $shop_id ) {
+		return array();
+	}
+	$menu = eatzino_oo_fetch(
+		untrailingslashit( EATZINO_OO_API_URL ) . '/api/v1/connect/public/restaurants/' . $shop_id . '/menu',
+		function ( $body ) {
+			return ! empty( $body['categories'] ) && is_array( $body['categories'] ) ? $body['categories'] : null;
+		}
+	);
+	$facts = array();
+	foreach ( is_array( $menu ) ? $menu : array() as $category ) {
+		foreach ( isset( $category['dishes'] ) ? (array) $category['dishes'] : array() as $dish ) {
+			if ( empty( $dish['eatzino_id'] ) ) {
+				continue;
+			}
+			$base = isset( $dish['price'] ) ? (float) $dish['price'] : 0;
+			$min  = $base;
+			$max  = $base;
+			// every option is a required single choice: its cheapest/dearest choice adds up
+			foreach ( isset( $dish['options'] ) ? (array) $dish['options'] : array() as $option ) {
+				$prices = array();
+				foreach ( isset( $option['choices'] ) ? (array) $option['choices'] : array() as $choice ) {
+					$prices[] = isset( $choice['price'] ) ? (float) $choice['price'] : 0;
+				}
+				if ( $prices ) {
+					$min += min( $prices );
+					$max += max( $prices );
+				}
+			}
+			$facts[ $dish['eatzino_id'] ] = array(
+				'min'      => $min,
+				'max'      => $max,
+				'schedule' => ! empty( $dish['schedule'] ) && is_array( $dish['schedule'] ) ? $dish['schedule'] : null,
+			);
+		}
+	}
+	return $facts;
 }
 
 /** Remove every cached Eatzino answer (settings saved, "Refresh" clicked). */

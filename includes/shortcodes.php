@@ -40,15 +40,16 @@ function eatzino_oo_use_styles() {
 }
 
 /**
- * Text in the language the guest sees: WordPress translates by the site locale,
- * but the widget language can be set to German on an English WordPress.
+ * Text in the language the guest sees. German comes from here directly, so it is
+ * right on an English WordPress with the widget set to German, and on a German
+ * WordPress before its language pack has this string.
  *
  * @param string $text translated text (site locale).
  * @param string $de   German text.
  * @param string $lang widget language.
  */
 function eatzino_oo_text( $text, $de, $lang ) {
-	return ( 'de' === $lang && 'de' !== eatzino_oo_site_lang() ) ? $de : $text;
+	return 'de' === $lang ? $de : $text;
 }
 
 /** Button text: the standard text follows the widget language, an own text stays as typed. */
@@ -246,6 +247,170 @@ add_shortcode(
 	}
 );
 
+/* ------------------------------------------------- food information */
+
+/** The 14 EU allergens and the German additive list, in the guest's language. */
+function eatzino_oo_food_names( $lang ) {
+	$t = function ( $en, $de ) use ( $lang ) {
+		return eatzino_oo_text( $en, $de, $lang );
+	};
+	return array(
+		'allergens' => array(
+			'gluten'      => $t( __( 'Gluten (cereals)', 'eatzino-online-ordering' ), 'Glutenhaltiges Getreide' ),
+			'crustaceans' => $t( __( 'Crustaceans', 'eatzino-online-ordering' ), 'Krebstiere' ),
+			'eggs'        => $t( __( 'Eggs', 'eatzino-online-ordering' ), 'Eier' ),
+			'fish'        => $t( __( 'Fish', 'eatzino-online-ordering' ), 'Fisch' ),
+			'peanuts'     => $t( __( 'Peanuts', 'eatzino-online-ordering' ), 'Erdnüsse' ),
+			'soy'         => $t( __( 'Soy', 'eatzino-online-ordering' ), 'Soja' ),
+			'milk'        => $t( __( 'Milk / lactose', 'eatzino-online-ordering' ), 'Milch / Laktose' ),
+			'nuts'        => $t( __( 'Tree nuts', 'eatzino-online-ordering' ), 'Schalenfrüchte (Nüsse)' ),
+			'celery'      => $t( __( 'Celery', 'eatzino-online-ordering' ), 'Sellerie' ),
+			'mustard'     => $t( __( 'Mustard', 'eatzino-online-ordering' ), 'Senf' ),
+			'sesame'      => $t( __( 'Sesame', 'eatzino-online-ordering' ), 'Sesam' ),
+			'sulphites'   => $t( __( 'Sulphites', 'eatzino-online-ordering' ), 'Schwefeldioxid / Sulfite' ),
+			'lupin'       => $t( __( 'Lupin', 'eatzino-online-ordering' ), 'Lupinen' ),
+			'molluscs'    => $t( __( 'Molluscs', 'eatzino-online-ordering' ), 'Weichtiere' ),
+		),
+		'additives' => array(
+			'colouring'        => $t( __( 'with colouring', 'eatzino-online-ordering' ), 'mit Farbstoff' ),
+			'preservative'     => $t( __( 'with preservative', 'eatzino-online-ordering' ), 'mit Konservierungsstoff' ),
+			'antioxidant'      => $t( __( 'with antioxidant', 'eatzino-online-ordering' ), 'mit Antioxidationsmittel' ),
+			'flavour_enhancer' => $t( __( 'with flavour enhancer', 'eatzino-online-ordering' ), 'mit Geschmacksverstärker' ),
+			'sulphured'        => $t( __( 'sulphured', 'eatzino-online-ordering' ), 'geschwefelt' ),
+			'blackened'        => $t( __( 'blackened', 'eatzino-online-ordering' ), 'geschwärzt' ),
+			'waxed'            => $t( __( 'waxed', 'eatzino-online-ordering' ), 'gewachst' ),
+			'phosphate'        => $t( __( 'with phosphate', 'eatzino-online-ordering' ), 'mit Phosphat' ),
+			'sweetener'        => $t( __( 'with sweetener', 'eatzino-online-ordering' ), 'mit Süßungsmittel' ),
+			'phenylalanine'    => $t( __( 'contains a source of phenylalanine', 'eatzino-online-ordering' ), 'enthält eine Phenylalaninquelle' ),
+			'caffeine'         => $t( __( 'contains caffeine', 'eatzino-online-ordering' ), 'koffeinhaltig' ),
+			'quinine'          => $t( __( 'contains quinine', 'eatzino-online-ordering' ), 'chininhaltig' ),
+			'taurine'          => $t( __( 'contains taurine', 'eatzino-online-ordering' ), 'taurinhaltig' ),
+		),
+		'labels'    => array(
+			'vegetarian'   => array( $t( __( 'Vegetarian', 'eatzino-online-ordering' ), 'Vegetarisch' ), 'green' ),
+			'vegan'        => array( $t( __( 'Vegan', 'eatzino-online-ordering' ), 'Vegan' ), 'green' ),
+			'halal'        => array( $t( __( 'Halal', 'eatzino-online-ordering' ), 'Halal' ), 'blue' ),
+			'gluten_free'  => array( $t( __( 'Gluten-free', 'eatzino-online-ordering' ), 'Glutenfrei' ), 'blue' ),
+			'lactose_free' => array( $t( __( 'Lactose-free', 'eatzino-online-ordering' ), 'Laktosefrei' ), 'blue' ),
+			'spicy'        => array( $t( __( 'Spicy', 'eatzino-online-ordering' ), 'Scharf' ), 'red' ),
+			'very_spicy'   => array( $t( __( 'Very spicy', 'eatzino-online-ordering' ), 'Sehr scharf' ), 'red' ),
+		),
+	);
+}
+
+/** Diet tags of a dish (vegetarian, vegan, spicy …): list of {text, tone}. */
+function eatzino_oo_diet_tags( $dish, $lang ) {
+	$names = eatzino_oo_food_names( $lang );
+	$codes = isset( $dish['labels'] ) && is_array( $dish['labels'] ) ? $dish['labels'] : array();
+	if ( ! empty( $dish['vegetarian'] ) && ! in_array( 'vegan', $codes, true ) ) {
+		array_unshift( $codes, 'vegetarian' );
+	}
+	$tags = array();
+	foreach ( array_unique( $codes ) as $code ) {
+		if ( is_string( $code ) && isset( $names['labels'][ $code ] ) ) {
+			$tags[] = array(
+				'text' => $names['labels'][ $code ][0],
+				'tone' => $names['labels'][ $code ][1],
+			);
+		}
+	}
+	return $tags;
+}
+
+/**
+ * "Allergens & additives" fold-out of a dish, or '' when the restaurant hasn't
+ * filled them in (nothing is claimed then).
+ */
+function eatzino_oo_food_info( $dish, $lang ) {
+	$names     = eatzino_oo_food_names( $lang );
+	$allergens = array();
+	$additives = array();
+	foreach ( isset( $dish['allergens'] ) && is_array( $dish['allergens'] ) ? $dish['allergens'] : array() as $code ) {
+		if ( is_string( $code ) && isset( $names['allergens'][ $code ] ) ) {
+			$allergens[] = $names['allergens'][ $code ];
+		}
+	}
+	foreach ( isset( $dish['additives'] ) && is_array( $dish['additives'] ) ? $dish['additives'] : array() as $code ) {
+		if ( is_string( $code ) && isset( $names['additives'][ $code ] ) ) {
+			$additives[] = $names['additives'][ $code ];
+		}
+	}
+	$declared_none = isset( $dish['allergens'] ) && array() === $dish['allergens'];
+	if ( ! $allergens && ! $additives && ! $declared_none ) {
+		return '';
+	}
+
+	$rows = '';
+	if ( $allergens ) {
+		$rows .= '<p><strong>' . esc_html( eatzino_oo_text( __( 'Allergens', 'eatzino-online-ordering' ), 'Allergene', $lang ) ) . ':</strong> ' . esc_html( implode( ', ', $allergens ) ) . '</p>';
+	} elseif ( $declared_none ) {
+		$rows .= '<p>' . esc_html( eatzino_oo_text( __( 'None of the 14 main allergens', 'eatzino-online-ordering' ), 'Keines der 14 Hauptallergene', $lang ) ) . '</p>';
+	}
+	if ( $additives ) {
+		$rows .= '<p><strong>' . esc_html( eatzino_oo_text( __( 'Additives', 'eatzino-online-ordering' ), 'Zusatzstoffe', $lang ) ) . ':</strong> ' . esc_html( implode( ', ', $additives ) ) . '</p>';
+	}
+	return '<details class="eatzino-ml-info"><summary>'
+		. esc_html( eatzino_oo_text( __( 'Allergens & additives', 'eatzino-online-ordering' ), 'Allergene & Zusatzstoffe', $lang ) )
+		. '</summary>' . $rows . '</details>';
+}
+
+/** Short day names joined, consecutive runs of 3+ days as a range: "Tue–Fri", "Sat, Sun". */
+function eatzino_oo_day_run( $run, $short ) {
+	if ( count( $run ) > 2 ) {
+		return $short[ $run[0] ] . '–' . $short[ end( $run ) ];
+	}
+	$names = array();
+	foreach ( $run as $day ) {
+		$names[] = $short[ $day ];
+	}
+	return implode( ', ', $names );
+}
+
+/**
+ * When a dish is offered, e.g. "Only Tue–Fri · 11:00–14:00" (restaurant time).
+ *
+ * @param array|null $schedule {days: ["mon"…], from?: "11:00", to?: "14:00"}.
+ * @param string     $lang     'en' | 'de'.
+ */
+function eatzino_oo_schedule_text( $schedule, $lang ) {
+	if ( ! is_array( $schedule ) ) {
+		return '';
+	}
+	$order = array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun' );
+	$short = 'de' === $lang
+		? array( 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' )
+		: array( 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun' );
+	$index = array();
+	foreach ( isset( $schedule['days'] ) ? (array) $schedule['days'] : array() as $day ) {
+		$i = array_search( strtolower( substr( (string) $day, 0, 3 ) ), $order, true );
+		if ( false !== $i ) {
+			$index[ $i ] = $i;
+		}
+	}
+	sort( $index );
+	$parts = array();
+	if ( $index && count( $index ) < 7 ) {
+		$run = array( $index[0] );
+		foreach ( array_slice( $index, 1 ) as $i ) {
+			if ( end( $run ) + 1 === $i ) {
+				$run[] = $i;
+				continue;
+			}
+			$parts[] = eatzino_oo_day_run( $run, $short );
+			$run     = array( $i );
+		}
+		$parts[] = eatzino_oo_day_run( $run, $short );
+	}
+	$days = implode( ', ', $parts );
+	$time = ! empty( $schedule['from'] ) && ! empty( $schedule['to'] ) ? $schedule['from'] . '–' . $schedule['to'] : '';
+	if ( '' === $days && '' === $time ) {
+		return '';
+	}
+	$what = $days . ( $days && $time ? ' · ' : '' ) . $time;
+	/* translators: %s: days and/or times a dish is offered, e.g. "Tue–Fri · 11:00–14:00" */
+	return sprintf( eatzino_oo_text( __( 'Only %s', 'eatzino-online-ordering' ), 'Nur %s', $lang ), $what );
+}
+
 /* ------------------------------------------- menu as page content (SEO) */
 
 /** A dish's price, or 0 when it has none (such dishes are left out of the menu list). */
@@ -267,6 +432,7 @@ function eatzino_oo_menu_list_shortcode( $atts ) {
 			'photos'     => 'yes',
 			'category'   => '', // only this category (name)
 			'categories' => 'yes', // the category pills on top
+			'allergens'  => 'yes', // allergens, additives + diet tags (EU food information rules)
 		),
 		$atts,
 		'eatzino_menu_list'
@@ -285,6 +451,9 @@ function eatzino_oo_menu_list_shortcode( $atts ) {
 	$order_url = eatzino_oo_shop_url( $shop ? $shop : $shop_id, $lang );
 	$color     = $settings['color'];
 	$currency  = is_array( $shop ) && isset( $shop['currency'] ) ? $shop['currency'] : null;
+	$facts     = eatzino_oo_dish_facts( $shop_id );
+	$food_info = 'no' !== $atts['allergens'];
+	$info_used = false;
 
 	if ( ! $menu ) {
 		// API unreachable or no dishes yet – the order button still works
@@ -339,14 +508,38 @@ function eatzino_oo_menu_list_shortcode( $atts ) {
 						$desc  = isset( $dish['translation']['description'] ) ? $dish['translation']['description'] : '';
 						$price = eatzino_oo_dish_price( $dish );
 						$uuid  = isset( $dish['uuid'] ) ? $dish['uuid'] : '';
+						$fact  = isset( $facts[ $uuid ] ) ? $facts[ $uuid ] : null;
+						$from  = $fact && $fact['max'] > $fact['min'] + 0.001;
+						$price = $from ? $fact['min'] : $price;
+						$tags  = eatzino_oo_diet_tags( $dish, $lang );
+						$when  = $fact ? eatzino_oo_schedule_text( $fact['schedule'], $lang ) : '';
+						$info  = $food_info ? eatzino_oo_food_info( $dish, $lang ) : '';
+						$info_used = $info_used || '' !== $info;
 						?>
 						<li class="eatzino-ml-dish">
 							<div class="eatzino-ml-text">
 								<h4><?php echo esc_html( $name ); ?></h4>
+								<?php if ( $food_info && $tags ) : ?>
+									<span class="eatzino-ml-tags">
+										<?php foreach ( $tags as $tag ) : ?>
+											<span class="eatzino-ml-tag is-<?php echo esc_attr( $tag['tone'] ); ?>"><?php echo esc_html( $tag['text'] ); ?></span>
+										<?php endforeach; ?>
+									</span>
+								<?php endif; ?>
 								<?php if ( $desc ) : ?>
 									<p><?php echo esc_html( $desc ); ?></p>
 								<?php endif; ?>
-								<span class="eatzino-ml-price"><?php echo esc_html( eatzino_oo_price( $price, $lang, $currency ) ); ?></span>
+								<?php if ( $when ) : ?>
+									<p class="eatzino-ml-when"><?php echo esc_html( $when ); ?></p>
+								<?php endif; ?>
+								<span class="eatzino-ml-price">
+									<?php
+									$amount = eatzino_oo_price( $price, $lang, $currency );
+									/* translators: %s: lowest price of a dish with several sizes, e.g. €5.00 */
+									echo esc_html( $from ? sprintf( eatzino_oo_text( __( 'from %s', 'eatzino-online-ordering' ), 'ab %s', $lang ), $amount ) : $amount );
+									?>
+								</span>
+								<?php echo $info; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts in eatzino_oo_food_info() ?>
 							</div>
 							<?php if ( $photos && ! empty( $dish['img'] ) ) : ?>
 								<img class="eatzino-ml-photo" src="<?php echo esc_url( $dish['img'] ); ?>" alt="<?php echo esc_attr( $name ); ?>" loading="lazy" width="96" height="96" />
@@ -361,6 +554,10 @@ function eatzino_oo_menu_list_shortcode( $atts ) {
 				</ul>
 			</div>
 		<?php endforeach; ?>
+
+		<?php if ( $info_used ) : ?>
+			<p class="eatzino-ml-note"><?php echo esc_html( eatzino_oo_text( __( 'Allergic? Please ask the restaurant before ordering – recipes and suppliers can change.', 'eatzino-online-ordering' ), 'Allergie? Bitte fragen Sie vor der Bestellung beim Restaurant nach – Rezepte und Lieferanten können sich ändern.', $lang ) ); ?></p>
+		<?php endif; ?>
 
 		<div class="eatzino-ml-foot">
 			<?php echo eatzino_oo_button_shortcode( array( 'shop' => $shop_id, 'lang' => $lang ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>

@@ -122,6 +122,7 @@
     attributes: {
       photos: { type: "boolean", default: true },
       category: { type: "string", default: "" },
+      allergens: { type: "boolean", default: true },
     },
     edit: function (props) {
       return el(
@@ -138,6 +139,13 @@
               checked: props.attributes.photos,
               onChange: function (value) {
                 props.setAttributes({ photos: value });
+              },
+            }),
+            el(ToggleControl, {
+              label: __("Show allergens and diet tags", DOMAIN),
+              checked: props.attributes.allergens,
+              onChange: function (value) {
+                props.setAttributes({ allergens: value });
               },
             }),
             el(TextControl, {

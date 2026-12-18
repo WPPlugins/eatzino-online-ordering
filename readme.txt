@@ -2,9 +2,9 @@
 Contributors: aximatix
 Tags: restaurant, online ordering, food ordering, restaurant menu, table reservation
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,7 +42,7 @@ This plugin connects your website to the Eatzino service. You need an Eatzino re
 * `[eatzino_order_button]` – button that opens the order window. Options: `label="Jetzt bestellen"`, `color="#006FDE"`, `style="outline"`, `lang="de"`, `shop="12"`.
 * `[eatzino_order_link]` – plain link to your restaurant page on eatzino.com.
 * `[eatzino_menu height="800"]` – the full ordering menu inside the page.
-* `[eatzino_menu_list]` – the menu as text on your page. Options: `photos="no"`, `category="Pizza"`, `categories="no"`.
+* `[eatzino_menu_list]` – the menu as text on your page. Options: `photos="no"`, `category="Pizza"`, `categories="no"`, `allergens="no"`.
 * `[eatzino_hours]` – the opening hours. Option: `status="no"` hides the "Open now" line.
 * `[eatzino_reservation]` – table booking form inside the page (guests choose party size, day and time; no account needed).
 * `[eatzino_reservation_button]` – button that opens table booking. Options: `label`, `color`, `style="outline"`, `lang`, `shop`.
@@ -67,7 +67,7 @@ This plugin is the WordPress connector for Eatzino, an online ordering service f
 
 **2. Eatzino API (from your WordPress server)**
 
-* What: the server reads the connected restaurant's public data – name, address, logo, opening hours and menu – from `https://api.eatzino.com/api/v1/rest/…` for the menu list, the opening hours, the settings card and the restaurant data for search engines. When you paste a restaurant link in the settings, the server asks the API which restaurant number belongs to it.
+* What: the server reads the connected restaurant's public data – name, address, logo, opening hours and menu (incl. prices of sizes, allergens and the days a dish is offered) – from `https://api.eatzino.com/api/v1/rest/…` and `https://api.eatzino.com/api/v1/connect/public/restaurants/<number>/menu` for the menu list, the opening hours, the settings card and the restaurant data for search engines. When you paste a restaurant link in the settings, the server asks the API which restaurant number belongs to it.
 * When: when a page with the menu list, the opening hours or one of the Eatzino widgets is shown and the cached answer is older than 10 minutes, and when you open the plugin's admin pages or save the settings.
 * Data: only the restaurant number (or the pasted restaurant link) and the language. No data about your visitors or your WordPress users is sent.
 * Terms of use: https://eatzino.com/terms
@@ -128,6 +128,14 @@ No. Eatzino charges a fixed monthly fee, with no commission on your orders.
 5. Eatzino → Settings: connect your restaurant with its link and choose button, colour and language.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: the menu list shows allergens and additives (fold-out per dish) and diet tags such as vegetarian, vegan and spicy – as filled in by the restaurant in Eatzino. Switch off with `allergens="no"` or in the block / Elementor widget.
+* New: dishes with several sizes or choices show "from" with their lowest price.
+* New: dishes offered only on some days or times show when, e.g. "Only Tue–Fri · 11:00–14:00".
+* Better: if Eatzino can't be reached, your pages show the last loaded menu and opening hours straight away instead of waiting.
+* Fixed: on a German WordPress, guest-facing texts could appear in English.
+* Tested with WordPress 7.2.
 
 = 1.1.0 =
 * New: "Connect with Eatzino" – log in with your restaurant account and confirm, no link to copy.

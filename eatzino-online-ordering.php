@@ -3,7 +3,7 @@
  * Plugin Name:       Eatzino Online Ordering
  * Plugin URI:        https://eatzino.com/business/website-widget
  * Description:       Online food ordering for your restaurant website: an "Order online" button, your menu as page content, opening hours and the full ordering widget. Orders arrive in your Eatzino dashboard. 0 % commission.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 5.8
  * Requires PHP:      7.2
  * Author:            Aximatix
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EATZINO_OO_VERSION', '1.1.0' );
+define( 'EATZINO_OO_VERSION', '1.2.0' );
 define( 'EATZINO_OO_OPTION', 'eatzino_oo_settings' );
 define( 'EATZINO_OO_FILE', __FILE__ );
 
@@ -176,13 +176,15 @@ function eatzino_oo_register_blocks() {
 		'eatzino/menu-list'    => array(
 			'attributes' => array(
 				'photos'   => array( 'type' => 'boolean', 'default' => true ),
-				'category' => array( 'type' => 'string', 'default' => '' ),
+				'category'  => array( 'type' => 'string', 'default' => '' ),
+				'allergens' => array( 'type' => 'boolean', 'default' => true ),
 			),
 			'render'     => function ( $a ) {
 				return eatzino_oo_menu_list_shortcode(
 					array(
 						'photos'   => empty( $a['photos'] ) ? 'no' : 'yes',
-						'category' => isset( $a['category'] ) ? $a['category'] : '',
+						'category'  => isset( $a['category'] ) ? $a['category'] : '',
+						'allergens' => isset( $a['allergens'] ) && ! $a['allergens'] ? 'no' : 'yes',
 					)
 				);
 			},

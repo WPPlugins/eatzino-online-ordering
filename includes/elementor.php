@@ -184,6 +184,15 @@ class Eatzino_OO_Widget_Food_Menu extends Eatzino_OO_Elementor_Widget {
 			)
 		);
 		$this->add_control(
+			'allergens',
+			array(
+				'label'        => __( 'Allergens and diet tags', 'eatzino-online-ordering' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'default'      => 'yes',
+				'return_value' => 'yes',
+			)
+		);
+		$this->add_control(
 			'category',
 			array(
 				'label'       => __( 'Only this category', 'eatzino-online-ordering' ),
@@ -205,6 +214,7 @@ class Eatzino_OO_Widget_Food_Menu extends Eatzino_OO_Elementor_Widget {
 				'photos'     => 'yes' === $s['photos'] ? 'yes' : 'no',
 				'categories' => 'yes' === $s['categories'] ? 'yes' : 'no',
 				'category'   => isset( $s['category'] ) ? $s['category'] : '',
+				'allergens'  => isset( $s['allergens'] ) && 'yes' !== $s['allergens'] ? 'no' : 'yes',
 				'shop'       => $this->shop_att( $s ),
 			)
 		);
